@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TASKS — 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            neon: {
+              cyan: '#00f5ff',
+              purple: '#bf00ff',
+              pink: '#ff0080',
+              green: '#00ff88',
+            },
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'slide-in': 'slideIn 0.3s ease-out',
+            'fade-in': 'fadeIn 0.4s ease-out',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            slideIn: {
+              '0%': { transform: 'translateY(-10px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            glow: {
+              '0%': { boxShadow: '0 0 5px #00f5ff33, 0 0 10px #00f5ff22' },
+              '100%': { boxShadow: '0 0 20px #00f5ff66, 0 0 40px #00f5ff33' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #020408; }
+
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .neon-border-cyan {
+      border: 1px solid rgba(0,245,255,0.3);
+      box-shadow: 0 0 15px rgba(0,245,255,0.1), inset 0 0 15px rgba(0,245,255,0.03);
+    }
+
+    .neon-text-cyan {
+      color: #00f5ff;
+      text-shadow: 0 0 20px rgba(0,245,255,0.8), 0 0 40px rgba(0,245,255,0.4);
+    }
+
+    .neon-text-purple {
+      color: #bf00ff;
+      text-shadow: 0 0 20px rgba(191,0,255,0.8), 0 0 40px rgba(191,0,255,0.4);
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .todo-item {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .todo-item:hover {
+      transform: translateX(4px);
+      border-color: rgba(0,245,255,0.4) !important;
+      box-shadow: 0 0 20px rgba(0,245,255,0.08), -3px 0 0 #00f5ff;
+    }
+
+    .todo-item.completed {
+      opacity: 0.45;
+    }
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .priority-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .priority-high   { background: #ff0080; box-shadow: 0 0 8px #ff008099; }
+    .priority-medium { background: #00f5ff; box-shadow: 0 0 8px #00f5ff99; }
+    .priority-low    { background: #00ff88; box-shadow: 0 0 8px #00ff8899; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5ff22, #bf00ff22);
+      border: 1px solid rgba(0,245,255,0.4);
+      color: #00f5ff;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #00f5ff33, #bf00ff33);
+      box-shadow: 0 0 20px rgba(0,245,255,0.3);
+      transform: translateY(-1px);
+    }
+
+    .filter-btn {
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .filter-btn.active {
+      border-color: rgba(0,245,255,0.5);
+      color: #00f5ff;
+      background: rgba(0,245,255,0.08);
+      text-shadow: 0 0 10px rgba(0,245,255,0.6);
+    }
+
+    input[type="text"], select, textarea {
+      background: rgba(255,255,255,0.04) !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      color: #e2e8f0 !important;
+      outline: none !important;
+      transition: all 0.2s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: rgba(0,245,255,0.4) !important;
+      box-shadow: 0 0 15px rgba(0,245,255,0.1) !important;
+    }
+    input::placeholder { color: rgba(255,255,255,0.25) !important; }
+    select option { background: #0d0d1a; color: #e2e8f0; }
+
+    .progress-bar {
+      height: 2px;
+      background: linear-gradient(90deg, #00f5ff, #bf00ff, #ff0080);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+      border-radius: 9999px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.3); border-radius: 9999px; }
+
+    .delete-btn {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .todo-item:hover .delete-btn { opacity: 1; }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .tag-work    { background: rgba(0,245,255,0.12); color: #00f5ff; border: 1px solid rgba(0,245,255,0.25); }
+    .tag-personal{ background: rgba(191,0,255,0.12); color: #bf00ff; border: 1px solid rgba(191,0,255,0.25); }
+    .tag-health  { background: rgba(0,255,136,0.12); color: #00ff88; border: 1px solid rgba(0,255,136,0.25); }
+    .tag-other   { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+
+    @keyframes checkPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    .check-pop { animation: checkPop 0.25s ease-out; }
+  </style>
+</head>
+<body class="grid-bg min-h-screen font-sans text-slate-200 antialiased">
+
+  <!-- Background orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full opacity-10"
+         style="background: radial-gradient(circle, #00f5ff, transparent 70%); filter: blur(60px);"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full opacity-10"
+         style="background: radial-gradient(circle, #bf00ff, transparent 70%); filter: blur(60px);"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full opacity-5"
+         style="background: radial-gradient(circle, #ff0080, transparent 70%); filter: blur(80px);"></div>
+  </div>
+
+  <div class="relative z-10 max-w-2xl mx-auto px-4 py-12">
+
+    <!-- Header -->
+    <header class="mb-10">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></div>
+        <span class="font-mono text-xs tracking-[0.3em] uppercase" style="color:rgba(0,245,255,0.5)">SYSTEM ONLINE — 2026</span>
+      </div>
+      <h1 class="text-5xl font-black tracking-tight leading-none mb-1">
+        <span class="neon-text-cyan">TASK</span>
+        <span style="color:rgba(255,255,255,0.15)">_</span>
+        <span class="neon-text-purple">MATRIX</span>
+      </h1>
+      <p class="text-sm mt-3" style="color:rgba(255,255,255,0.3)">Command your workflow. Dominate your day.</p>
+    </header>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-3 gap-3 mb-8" id="stats-bar">
+      <div class="stat-card">
+        <div class="text-2xl font-black neon-text-cyan" id="stat-total">0</div>
+        <div class="text-xs mt-1 font-mono" style="color:rgba(255,255,255,0.3)">TOTAL</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-2xl font-black" style="color:#00ff88;text-shadow:0 0 15px #00ff8866" id="stat-done">0</div>
+        <div class="text-xs mt-1 font-mono" style="color:rgba(255,255,255,0.3)">DONE</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-2xl font-black" style="color:#ff0080;text-shadow:0 0 15px #ff008066" id="stat-pending">0</div>
+        <div class="text-xs mt-1 font-mono" style="color:rgba(255,255,255,0.3)">PENDING</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="mb-8 glass rounded-xl p-4">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs font-mono tracking-widest uppercase" style="color:rgba(255,255,255,0.3)">Progress</span>
+        <span class="text-xs font-mono neon-text-cyan" id="progress-pct">0%</span>
+      </div>
+      <div class="w-full h-0.5 rounded-full" style="background:rgba(255,255,255,0.06)">
+        <div class="progress-bar" id="progress-fill" style="width:0%;transition:width 0.6s cubic-bezier(0.4,0,0.2,1)"></div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="glass neon-border-cyan rounded-2xl p-5 mb-6 animate-glow">
+      <div class="flex gap-3 mb-3">
+        <input
+          id="task-input"
+          type="text"
+          placeholder="+ Add new task..."
+          maxlength="120"
+          class="flex-1 rounded-xl px-4 py-3 text-sm font-medium"
+          onkeydown="if(event.key==='Enter') addTask()"
+        />
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <select id="priority-select" class="rounded-lg px-3 py-2 text-xs font-mono flex-1 min-w-24">
+          <option value="high">⬤ HIGH</option>
+          <option value="medium" selected>⬤ MEDIUM</option>
+          <option value="low">⬤ LOW</option>
+        </select>
+        <select id="category-select" class="rounded-lg px-3 py-2 text-xs font-mono flex-1 min-w-24">
+          <option value="work">WORK</option>
+          <option value="personal">PERSONAL</option>
+          <option value="health">HEALTH</option>
+          <option value="other">OTHER</option>
+        </select>
+        <button onclick="addTask()" class="btn-primary rounded-xl px-5 py-2 text-xs font-mono font-bold tracking-widest uppercase">
+          EXECUTE
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex gap-2 mb-5 flex-wrap">
+      <button class="filter-btn active text-xs font-mono px-3 py-1.5 rounded-lg" data-filter="all" onclick="setFilter('all',this)">ALL</button>
+      <button class="filter-btn text-xs font-mono px-3 py-1.5 rounded-lg" style="color:rgba(255,255,255,0.35)" data-filter="pending" onclick="setFilter('pending',this)">PENDING</button>
+      <button class="filter-btn text-xs font-mono px-3 py-1.5 rounded-lg" style="color:rgba(255,255,255,0.35)" data-filter="completed" onclick="setFilter('completed',this)">COMPLETED</button>
+      <div class="flex-1"></div>
+      <button onclick="clearCompleted()" class="text-xs font-mono px-3 py-1.5 rounded-lg transition-all hover:text-red-400" style="color:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.06)">
+        CLEAR DONE
+      </button>
+    </div>
+
+    <!-- Task List -->
+    <div id="task-list" class="space-y-2"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="text-center py-20 hidden">
+      <div class="text-6xl mb-4" style="filter:grayscale(1) opacity(0.3)">⬡</div>
+      <p class="font-mono text-xs tracking-widest uppercase" style="color:rgba(255,255,255,0.2)">No tasks found</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center">
+      <p class="font-mono text-xs" style="color:rgba(255,255,255,0.1)">TASK_MATRIX © 2026</p>
+    </footer>
+  </div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('tm_tasks_2026') || '[]');
+  let currentFilter = 'all';
+
+  const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
+
+  function save() {
+    localStorage.setItem('tm_tasks_2026', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const input = document.getElementById('task-input');
+    const text = input.value.trim();
+    if (!text) {
+      input.style.borderColor = 'rgba(255,0,128,0.6)';
+      setTimeout(() => input.style.borderColor = '', 600);
+      return;
+    }
+    const task = {
+      id: Date.now(),
+      text,
+      priority: document.getElementById('priority-select').value,
+      category: document.getElementById('category-select').value,
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    tasks.unshift(task);
+    save();
+    input.value = '';
+    render();
+  }
+
+  function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) { t.completed = !t.completed; save(); render(); }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save(); render();
+  }
+
+  function clearCompleted() {
+    tasks = tasks.filter(t => !t.completed);
+    save(); render();
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active');
+      b.style.color = 'rgba(255,255,255,0.35)';
+    });
+    btn.classList.add('active');
+    btn.style.color = '';
+    render();
+  }
+
+  function getFiltered() {
+    if (currentFilter === 'pending')   return tasks.filter(t => !t.completed);
+    if (currentFilter === 'completed') return tasks.filter(t => t.completed);
+    return tasks;
+  }
+
+  function render() {
+    const list = document.getElementById('task-list');
+    const empty = document.getElementById('empty-state');
+    const filtered = getFiltered();
+    const total = tasks.length;
+    const done  = tasks.filter(t => t.completed).length;
+    const pct   = total ? Math.round(done / total * 100) : 0;
+
+    document.getElementById('stat-total').textContent   = total;
+    document.getElementById('stat-done').textContent    = done;
+    document.getElementById('stat-pending').textContent = total - done;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-pct').textContent  = pct + '%';
+
+    if (!filtered.length) {
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    list.innerHTML = filtered.map(t => {
+      const pColor = t.priority === 'high' ? '#ff0080' : t.priority === 'medium' ? '#00f5ff' : '#00ff88';
+      const date = new Date(t.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return `
+        <div class="todo-item glass rounded-xl px-4 py-3.5 flex items-center gap-3 ${t.completed ? 'completed' : ''}"
+             style="border:1px solid rgba(255,255,255,0.06);animation:slideIn 0.3s ease-out">
+          <button onclick="toggleTask(${t.id})" class="flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
+            style="border-color:${pColor};${t.completed ? `background:${pColor};box-shadow:0 0 10px ${pColor}66` : ''}">
+            ${t.completed ? `<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="todo-text text-sm font-medium truncate">${escHtml(t.text)}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="tag tag-${t.category}">${t.category.toUpperCase()}</span>
+              <span class="text-xs font-mono" style="color:rgba(255,255,255,0.2)">${date}</span>
+            </div>
+          </div>
+          <div class="priority-dot priority-${t.priority} flex-shrink-0"></div>
+          <button onclick="deleteTask(${t.id})" class="delete-btn flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center transition-all hover:bg-red-500/20"
+            style="color:rgba(255,255,255,0.2)">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Seed default tasks if empty
+  if (!tasks.length) {
+    tasks = [
+      { id: 1, text: 'Design the neural interface prototype', priority: 'high',   category: 'work',     completed: false, createdAt: new Date().toISOString() },
+      { id: 2, text: 'Morning biohack routine — 5AM',         priority: 'medium', category: 'health',   completed: true,  createdAt: new Date().toISOString() },
+      { id: 3, text: 'Review Q2 holographic deck',            priority: 'high',   category: 'work',     completed: false, createdAt: new Date().toISOString() },
+      { id: 4, text: 'Order zero-g desk mount',               priority: 'low',    category: 'personal', completed: false, createdAt: new Date().toISOString() },
+    ];
+    save();
+  }
+
+  render();
+</script>
+</body>
+</html>
